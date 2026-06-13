@@ -8,7 +8,7 @@ export const findprofile = async (req, res) => {
 
         const db = await connectDB();
 
-        db.query(
+        await db.execute(
             `INSERT INTO profiles
             (username,fullname,followers,following,reposistory,gists,accouted_created,profile_url)
             VALUES(?,?,?,?,?,?,?,?)`,
@@ -21,28 +21,20 @@ export const findprofile = async (req, res) => {
                 user.public_gists,
                 user.created_at.split("T")[0],
                 user.html_url
-            ],
-            (err, result) => {
-                if (err) {
-                    return res.status(500).json({
-                        success: false,
-                        message: err.message
-                    });
-                }
-
-                res.status(201).json({
-                    success: true,
-                    message: "Profile saved successfully",
-                    data: {
-                        username: user.login,
-                        followers: user.followers,
-                        following: user.following,
-                        repository: user.public_repos,
-                        gists: user.public_gists
-                    }
-                });
-            }
+            ]
         );
+
+        res.status(201).json({
+            success: true,
+            message: "Profile saved successfully",
+            data: {
+                username: user.login,
+                followers: user.followers,
+                following: user.following,
+                repository: user.public_repos,
+                gists: user.public_gists
+            }
+        });
 
     } catch (error) {
         res.status(500).json({
